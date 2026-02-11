@@ -1,0 +1,532 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventarios - Bolivia</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "xlsx": "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
+        }
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.25/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <!-- Auth Container (Login & Register) -->
+    <div class="auth-container" id="auth-container">
+        <div class="auth-overlay"></div>
+        <div class="auth-content">
+            <!-- Login Form -->
+            <div class="auth-form" id="login-form">
+                <div class="logo-container auth-logo">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <h2>SIBO</h2>
+                </div>
+                <h3>Iniciar Sesión</h3>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="login-email">Correo Electrónico</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" id="login-email" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Contraseña</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="login-password" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" id="remember-me" class="form-check-input">
+                        <label for="remember-me" class="form-check-label">Recordarme</label>
+                    </div>
+                    <button type="submit" class="btn auth-btn">Iniciar Sesión</button>
+                </form>
+                <p class="auth-link">¿No tienes una cuenta? <a href="#" id="show-register">Regístrate aquí</a></p>
+            </div>
+            
+            <!-- Register Form -->
+            <div class="auth-form hidden" id="register-form">
+                <div class="logo-container auth-logo">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <h2>SIBO</h2>
+                </div>
+                <h3>Crear una Cuenta</h3>
+                <form id="form-register">
+                    <div class="form-group">
+                        <label for="register-name">Nombre Completo</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-person"></i>
+                            <input type="text" id="register-name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Correo Electrónico</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" id="register-email" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Contraseña</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="register-password" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm">Confirmar Contraseña</label>
+                        <div class="input-with-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="register-confirm" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn auth-btn">Registrarse</button>
+                </form>
+                <p class="auth-link">¿Ya tienes una cuenta? <a href="#" id="show-login">Iniciar Sesión</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container hidden" id="app">
+        <nav class="sidebar">
+            <div class="logo-container">
+                <i class="bi bi-box-seam-fill"></i>
+                <h2>SIBO</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-page="dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a href="#" data-page="inventory"><i class="bi bi-clipboard-data"></i> Inventario</a></li>
+                <li><a href="#" data-page="transactions"><i class="bi bi-arrow-left-right"></i> Transacciones</a></li>
+                <li><a href="#" data-page="accounting"><i class="bi bi-journal-text"></i> Asientos Contables</a></li>
+                <li><a href="#" data-page="siat"><i class="bi bi-file-earmark-text"></i> Reportes SIAT</a></li>
+                <li><a href="#" data-page="company"><i class="bi bi-building"></i> Mi Empresa</a></li>
+                <li><a href="#" data-page="settings"><i class="bi bi-gear"></i> Configuración</a></li>
+            </ul>
+        </nav>
+        
+        <main class="content">
+            <header>
+                <button id="sidebar-toggle"><i class="bi bi-list"></i></button>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Buscar...">
+                </div>
+                <div class="user-info">
+                    <span id="company-name">Empresa S.A.</span>
+                    <div class="user-profile">
+                        <i class="bi bi-person-circle"></i>
+                        <div class="user-dropdown">
+                            <a href="#" id="logout-btn"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="page-container">
+                <!-- Dashboard -->
+                <div class="page active" id="dashboard">
+                    <h1>Dashboard</h1>
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-box"></i></div>
+                            <div class="stat-info">
+                                <h3>Productos</h3>
+                                <p class="stat-value">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+                            <div class="stat-info">
+                                <h3>Valor Total</h3>
+                                <p class="stat-value">0.00 Bs.</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-arrow-down-circle"></i></div>
+                            <div class="stat-info">
+                                <h3>Entradas</h3>
+                                <p class="stat-value">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-arrow-up-circle"></i></div>
+                            <div class="stat-info">
+                                <h3>Salidas</h3>
+                                <p class="stat-value">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3>Movimiento de Inventario</h3>
+                            <canvas id="inventory-chart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Valorización por Método</h3>
+                            <canvas id="valuation-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inventory -->
+                <div class="page" id="inventory">
+                    <h1>Inventario</h1>
+                    <div class="action-bar">
+                        <button class="btn action-btn" id="add-product"><i class="bi bi-plus-circle"></i> Nuevo Producto</button>
+                        <div class="dropdown">
+                            <button class="btn action-btn dropdown-toggle" id="valuation-method">
+                                <i class="bi bi-calculator"></i> Método de Valoración
+                            </button>
+                            <div class="dropdown-content">
+                                <a href="#" data-method="ueps">UEPS (LIFO)</a>
+                                <a href="#" data-method="peps">PEPS (FIFO)</a>
+                                <a href="#" data-method="pp">Promedio Ponderado</a>
+                            </div>
+                        </div>
+                        <button class="btn action-btn" id="export-inventory"><i class="bi bi-file-earmark-excel"></i> Exportar</button>
+                        <button class="btn action-btn" id="print-inventory"><i class="bi bi-printer"></i> Imprimir</button>
+                        <button class="btn action-btn" id="download-template-inventory"><i class="bi bi-download"></i> Plantilla</button>
+                        <button class="btn action-btn" id="import-inventory"><i class="bi bi-upload"></i> Importar</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    <th>Unidad</th>
+                                    <th>Stock</th>
+                                    <th>Costo Unitario</th>
+                                    <th>Valor Total</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-table-body">
+                                <tr>
+                                    <td colspan="7" class="text-center">No hay productos registrados</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Transactions -->
+                <div class="page" id="transactions">
+                    <h1>Transacciones</h1>
+                    <div class="action-bar">
+                        <button class="btn action-btn" id="add-entry"><i class="bi bi-arrow-down-circle"></i> Nueva Entrada</button>
+                        <button class="btn action-btn" id="add-exit"><i class="bi bi-arrow-up-circle"></i> Nueva Salida</button>
+                        <button class="btn action-btn" id="export-transactions"><i class="bi bi-file-earmark-excel"></i> Exportar</button>
+                        <button class="btn action-btn" id="print-transactions"><i class="bi bi-printer"></i> Imprimir</button>
+                        <button class="btn action-btn" id="download-template-transactions"><i class="bi bi-download"></i> Plantilla</button>
+                        <button class="btn action-btn" id="import-transactions"><i class="bi bi-upload"></i> Importar</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Documento</th>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unit.</th>
+                                    <th>Total</th>
+                                    <th>Método</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                                <tr>
+                                    <td colspan="9" class="text-center">No hay transacciones registradas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Accounting -->
+                <div class="page" id="accounting">
+                    <h1>Asientos Contables</h1>
+                    <div class="action-bar">
+                        <button class="btn action-btn" id="generate-entries"><i class="bi bi-journal-plus"></i> Generar Asientos</button>
+                        <button class="btn action-btn" id="export-accounting"><i class="bi bi-file-earmark-excel"></i> Exportar</button>
+                        <button class="btn action-btn" id="print-accounting"><i class="bi bi-printer"></i> Imprimir</button>
+                        <button class="btn action-btn" id="download-template-accounting"><i class="bi bi-download"></i> Plantilla</button>
+                        <button class="btn action-btn" id="import-accounting"><i class="bi bi-upload"></i> Importar</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Comprobante</th>
+                                    <th>Glosa</th>
+                                    <th>Cuenta</th>
+                                    <th>Debe (Bs.)</th>
+                                    <th>Haber (Bs.)</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accounting-table-body">
+                                <tr>
+                                    <td colspan="7" class="text-center">No hay asientos contables generados</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- SIAT -->
+                <div class="page" id="siat">
+                    <h1>Reportes SIAT</h1>
+                    <div class="action-bar">
+                        <div class="date-selector">
+                            <label for="siat-month">Periodo:</label>
+                            <input type="month" id="siat-month">
+                        </div>
+                        <button class="btn action-btn" id="generate-siat"><i class="bi bi-file-earmark-text"></i> Generar Reportes</button>
+                        <button class="btn action-btn" id="export-siat"><i class="bi bi-file-earmark-excel"></i> Exportar para SIAT</button>
+                    </div>
+                    
+                    <div class="reports-container">
+                        <div class="report-card">
+                            <h3><i class="bi bi-receipt"></i> Libro de Compras IVA</h3>
+                            <p>Registro de facturas y documentos de respaldo fiscal.</p>
+                            <button class="btn report-btn" data-report="purchases"><i class="bi bi-eye"></i> Ver</button>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3><i class="bi bi-cash-stack"></i> Libro de Ventas IVA</h3>
+                            <p>Registro de facturas de venta emitidas en el periodo.</p>
+                            <button class="btn report-btn" data-report="sales"><i class="bi bi-eye"></i> Ver</button>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3><i class="bi bi-boxes"></i> Inventario Valorado</h3>
+                            <p>Valoración de existencias para reportes fiscales.</p>
+                            <button class="btn report-btn" data-report="inventory"><i class="bi bi-eye"></i> Ver</button>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3><i class="bi bi-clipboard-data"></i> Bancarización</h3>
+                            <p>Documentos que requieren respaldo de transacción financiera.</p>
+                            <button class="btn report-btn" data-report="banking"><i class="bi bi-eye"></i> Ver</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Company -->
+                <div class="page" id="company">
+                    <h1>Datos de la Empresa</h1>
+                    <div class="company-form">
+                        <div class="form-group">
+                            <label for="company-name-input">Nombre o Razón Social</label>
+                            <input type="text" id="company-name-input" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="company-nit">NIT</label>
+                            <input type="text" id="company-nit" class="form-control">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="company-address">Dirección</label>
+                                <input type="text" id="company-address" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="company-city">Ciudad</label>
+                                <input type="text" id="company-city" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="company-phone">Teléfono</label>
+                                <input type="text" id="company-phone" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="company-email">Email</label>
+                                <input type="email" id="company-email" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="company-logo">Logo de la Empresa</label>
+                            <input type="file" id="company-logo" class="form-control" accept="image/*">
+                        </div>
+                        <div class="form-group logo-preview">
+                            <img id="logo-preview" src="" alt="Logo de la empresa" style="display: none;">
+                        </div>
+                        <button class="btn save-btn" id="save-company"><i class="bi bi-save"></i> Guardar Información</button>
+                    </div>
+                </div>
+                
+                <!-- Settings -->
+                <div class="page" id="settings">
+                    <h1>Configuración</h1>
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h3>Configuración de Valoración</h3>
+                            <div class="form-group">
+                                <label>Método de valoración predeterminado</label>
+                                <select id="default-valuation" class="form-control">
+                                    <option value="ueps">UEPS (LIFO)</option>
+                                    <option value="peps">PEPS (FIFO)</option>
+                                    <option value="pp">Promedio Ponderado</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>Configuración de Cuentas Contables</h3>
+                            <div class="form-group">
+                                <label>Cuenta de Inventario</label>
+                                <input type="text" id="inventory-account" class="form-control" placeholder="1.1.3.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Cuenta de Costo de Ventas</label>
+                                <input type="text" id="cogs-account" class="form-control" placeholder="5.1.1.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Cuenta de Compras</label>
+                                <input type="text" id="purchases-account" class="form-control" placeholder="1.1.3.02">
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>Configuración SIAT</h3>
+                            <div class="form-group">
+                                <label>Modalidad de Facturación</label>
+                                <select id="siat-modality" class="form-control">
+                                    <option value="1">Electrónica en Línea</option>
+                                    <option value="2">Computarizada en Línea</option>
+                                    <option value="3">Manual</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>Documentación</h3>
+                            <p>Descargue el manual de usuario en los siguientes formatos:</p>
+                            <div class="documentation-links">
+                                <a href="Manual.pdf" target="_blank" class="btn doc-btn"><i class="bi bi-file-pdf"></i> Ver Manual PDF (Tamaño Carta)</a>
+                                <a href="Manual.pdf" download="SIBO_Manual_Usuario.pdf" class="btn doc-btn"><i class="bi bi-download"></i> Descargar PDF</a>
+                                <a href="Manual.docx" download="SIBO_Manual_Usuario.docx" class="btn doc-btn"><i class="bi bi-file-word"></i> Descargar Word</a>
+                            </div>
+                            <div class="manual-preview-container" style="margin-top: 20px; text-align: center;">
+                                <img src="manual-user.png" alt="Vista previa del manual" class="manual-preview" style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>Respaldo y Recuperación</h3>
+                            <p>Gestione los datos del sistema mediante copias de seguridad:</p>
+                            <div class="backup-controls">
+                                <button class="btn backup-btn" id="create-backup"><i class="bi bi-download"></i> Crear Respaldo</button>
+                                <button class="btn backup-btn" id="restore-backup"><i class="bi bi-upload"></i> Restaurar Respaldo</button>
+                            </div>
+                        </div>
+                        
+                        <button class="btn save-btn" id="save-settings"><i class="bi bi-save"></i> Guardar Configuración</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nuevo Producto</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-code">Código</label>
+                            <input type="text" id="product-code" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-unit">Unidad</label>
+                            <input type="text" id="product-unit" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-description">Descripción</label>
+                        <input type="text" id="product-description" class="form-control" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-initial-stock">Stock Inicial</label>
+                            <input type="number" id="product-initial-stock" class="form-control" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-initial-cost">Costo Unitario Inicial</label>
+                            <input type="number" id="product-initial-cost" class="form-control" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn save-btn">Guardar Producto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="transaction-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="transaction-title">Nueva Transacción</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="transaction-form">
+                    <input type="hidden" id="transaction-type">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transaction-date">Fecha</label>
+                            <input type="date" id="transaction-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transaction-document">Documento</label>
+                            <input type="text" id="transaction-document" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-product">Producto</label>
+                        <select id="transaction-product" class="form-control" required>
+                            <option value="">Seleccione un producto</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transaction-quantity">Cantidad</label>
+                            <input type="number" id="transaction-quantity" class="form-control" min="0.01" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transaction-price">Precio Unitario (Bs.)</label>
+                            <input type="number" id="transaction-price" class="form-control" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn save-btn">Registrar Transacción</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js" type="module"></script>
+    <script src="chatbot.js"></script>
+</body>
+</html>
